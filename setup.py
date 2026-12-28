@@ -17,6 +17,7 @@ setup(
     version='0.0.1',
     author='dhanurjaya malik',
     author_email='dhanurjayamalik6@gmail.com',
-    packages=find_packages(),
+    packages=find_packages(where="src"),
+    package_dir={"": "src"},
     install_requires=get_requirements('requirements.txt')
 )
