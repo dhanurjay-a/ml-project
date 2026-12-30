@@ -9,10 +9,10 @@ def error_message_detail(error):
         return error_message
     return f"Error occurred: [{error}]"
 
-def CustomException(Exception):
+class CustomException(Exception):
 
     def __init__(self,error):
-        super.__init__(error)
+        super().__init__(error)
         self.error = error_message_detail(error)
 
     def __str__(self):

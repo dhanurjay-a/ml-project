@@ -5,6 +5,8 @@ __pycache__/
 .vscode
 notebook/data/
 notebook/catboost_info/
+artifacts
+logs
 
 # C extensions
 *.so
