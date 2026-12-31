@@ -1,4 +1,5 @@
 import sys
+from utils.logger import logging
 
 def error_message_detail(error):
     error_type, error_value, traceback = sys.exc_info()
@@ -14,6 +15,7 @@ class CustomException(Exception):
     def __init__(self,error):
         super().__init__(error)
         self.error = error_message_detail(error)
+        logging.error(self.error)
 
     def __str__(self):
 

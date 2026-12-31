@@ -7,6 +7,8 @@ notebook/data/
 notebook/catboost_info/
 artifacts
 logs
+test_pipeline.py
+
 
 # C extensions
 *.so

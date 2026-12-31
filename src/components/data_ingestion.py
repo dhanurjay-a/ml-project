@@ -1,10 +1,12 @@
 import os
-import sys
+
 from utils.logger import logging
 from utils.exception import CustomException
+from utils.utility import load_data
+
 import pandas as pd
 from sklearn.model_selection import train_test_split
-from dataclasses import dataclass
+
 from config.configuration import DataIngestionConfig
 
 
@@ -15,8 +17,7 @@ class DataIngestion:
     def initiate_data_ingestion(self,read_metod=pd.read_csv,data_link='notebook/data/StudentsPerformance.csv',test_threshold=0.2):
         logging.debug('initiating data ingestion')
         try:
-            df = read_metod(data_link)
-            logging.info('reading data from the source')
+            df = load_data(path=data_link,load_method=read_metod)
 
             os.makedirs(os.path.dirname(self.ingestion_config.data_path),exist_ok=True)
 
