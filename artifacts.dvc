@@ -1,0 +1,6 @@
+outs:
+- md5: c40796fd41607f6da8a16526e3e7e0e1.dir
+  size: 239761
+  nfiles: 8
+  hash: md5
+  path: artifacts
