@@ -8,7 +8,14 @@ notebook/catboost_info/
 artifacts
 logs
 test_pipeline.py
+notebook/notes.ipynb
+catboost_info
 
+# MLflow
+mlflow.db
+mlflow.db-shm
+mlflow.db-wal
+mlruns/
 
 # C extensions
 *.so
