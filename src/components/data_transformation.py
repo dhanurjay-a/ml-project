@@ -1,6 +1,6 @@
 from utils.exception import CustomException
 from utils.logger import logging
-from config.configuration import DataTransformationConfig
+from config.configuration import DataTransformationConfig,ProcessedDataConfig
 from utils.utility import store_obj,load_data
 
 import pandas as pd
@@ -16,6 +16,7 @@ from typing import List
 class DataTransformation:
     def __init__(self):
         self.data_transformation_config = DataTransformationConfig()
+        self.processed_data_path = ProcessedDataConfig()
 
     def data_transformation(self,numeric_features:List[str],cat_features:List[str]) -> ColumnTransformer:
         try:
@@ -45,10 +46,10 @@ class DataTransformation:
             test = load_data(test_path)
 
             X_train = train.drop(['math score'],axis=1)
-            y_train = train['math score']
+            y_train = train['math score'].to_numpy()
 
             X_test = test.drop(['math score'],axis=1)
-            y_test = test['math score']
+            y_test = test['math score'].to_numpy()
 
             numeric_features = list(X_train.select_dtypes(include=['number']).columns)
             cat_features = list(X_train.select_dtypes(exclude=['number']).columns)
@@ -61,12 +62,19 @@ class DataTransformation:
             # train_transformed = np.c_[X_train_transformed,y_train]
             # test_transformed = np.c_[X_test_transformed,y_test]
             store_obj(obj=preprocessor,path=self.data_transformation_config.preprocessor_obj_path)
+            
+            store_obj(obj=X_train_transformed,path=self.processed_data_path.X_train_path,save_method=np.save,reverse_args=True)
+            store_obj(obj=y_train,path=self.processed_data_path.y_train_path,save_method=np.save,reverse_args=True)
+            store_obj(obj=X_test_transformed,path=self.processed_data_path.X_test_path,save_method=np.save,reverse_args=True)
+            store_obj(obj=y_test,path=self.processed_data_path.y_test_path,save_method=np.save,reverse_args=True)
+
             logging.info('data transformation complete')
+
             return (
-                X_train_transformed,
-                y_train,
-                X_test_transformed,
-                y_test
+                self.processed_data_path.X_train_path,
+                self.processed_data_path.y_train_path,
+                self.processed_data_path.X_test_path,
+                self.processed_data_path.y_test_path
             )
         except Exception as e:
             raise CustomException(e)
