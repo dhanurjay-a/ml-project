@@ -27,7 +27,7 @@ class DataTransformation:
             
             categorical_pipe = Pipeline([
                         ('impute with mode',SimpleImputer(strategy='most_frequent')),
-                        ('OHE',OneHotEncoder(drop='first'))
+                        ('OHE',OneHotEncoder(drop='first',sparse_output=False,handle_unknown='ignore'))
                     ])
             
             preprocessor = ColumnTransformer([

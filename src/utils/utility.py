@@ -9,6 +9,7 @@ from sklearn.model_selection import GridSearchCV
 import pandas as pd
 import numpy as np
 import mlflow
+import mlflow.sklearn
 
 def store_obj(obj, path, save_method=joblib.dump, reverse_args=False):
     try:
@@ -38,39 +39,53 @@ def load_data(path: str,load_method=pd.read_csv,) -> Any:
         raise CustomException(e)
 
 
-def evaluate_models(X_train:np.ndarray, y_train:np.ndarray,X_test:np.ndarray,y_test:np.ndarray,models:dict,param:dict) -> dict:
+# X_test:np.ndarray,y_test:np.ndarray
+
+def train_models(X_train:np.ndarray, y_train:np.ndarray,models:dict,param:dict) -> dict:
     try:
-        logging.info('')
-        report = {}
+        logging.info('starting the training')
+        best_estimators = {}
 
         for name,model in models.items():
             mlflow.set_experiment(name)
 
-            with mlflow.start_run():
+            with mlflow.start_run() as parent:
                 parms = param[name]
 
-                gs = GridSearchCV(estimator=model,param_grid=parms,cv=3)
+                gs = GridSearchCV(estimator=model,param_grid=parms,cv=3,scoring='r2',n_jobs=-1,refit=True)
                 gs.fit(X_train,y_train)
 
-                model = gs.best_estimator_
+                for i in range(len(gs.cv_results_['params'])):
+                    with mlflow.start_run(nested=True) as child:
+
+                        # Log the dictionary of hyperparameters for this run
+                        mlflow.log_params(gs.cv_results_['params'][i])
+
+                        # Log the summary test score and timing metrics
+                        mlflow.log_metrics({
+                            "mean_test_score": gs.cv_results_['mean_test_score'][i],
+                            "std_test_score": gs.cv_results_['std_test_score'][i],
+                            "rank_test_score": int(gs.cv_results_['rank_test_score'][i]),
+                            "mean_fit_time": gs.cv_results_['mean_fit_time'][i],
+                        })
+
+                best_model = gs.best_estimator_
                 best_parm = gs.best_params_
 
-                y_train_pred = model.predict(X_train)
+                y_pred = best_model.predict(X_train)
+                train_model_score = r2_score(y_true=y_train,y_pred=y_pred)
                 
-                y_test_pred = model.predict(X_test)
-                
-                train_model_score = r2_score(y_train, y_train_pred)
-                
-                test_model_score = r2_score(y_test, y_test_pred)
 
-                report[name] = test_model_score
+                best_estimators[name] = best_model
 
                 mlflow.log_metrics({
                     "r2_score_train": train_model_score,
                     "r2_score_cv": gs.best_score_,
-                    "r2_score_test": test_model_score,
+                    
                 })
                 mlflow.log_params(best_parm)
+
+                mlflow.sklearn.log_model(sk_model=best_model,name=name) # type: ignore
 
                 mlflow.set_tags({
                     'author':'dhanurjaya malik',
@@ -79,7 +94,7 @@ def evaluate_models(X_train:np.ndarray, y_train:np.ndarray,X_test:np.ndarray,y_t
 
             
 
-        return report
+        return best_estimators
     except Exception as e:
         raise CustomException(e)
 

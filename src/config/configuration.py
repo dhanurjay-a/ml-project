@@ -39,4 +39,6 @@ class ProcessedDataConfig:
 @dataclass
 class ModelTrainerConfig:
 
-    trained_model_file_path: str = os.path.join("artifacts","model.pkl")
+    trained_model_file_path: str = os.path.join("artifacts","trained_models.pkl")
+
+    best_model_file_path: str = os.path.join("artifacts", "winner_model.pkl")

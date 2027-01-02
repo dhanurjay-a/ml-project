@@ -1,7 +1,7 @@
 import os 
 from utils.exception import CustomException
 from utils.logger import logging
-from utils.utility import load_data,store_obj,evaluate_models
+from utils.utility import load_data,store_obj,train_models
 
 import numpy as np
 
@@ -33,8 +33,8 @@ class ModelTrainer:
             x_train = load_data(path=self.processed_data_config.X_train_path,load_method=np.load)
             y_train = load_data(path=self.processed_data_config.y_train_path,load_method=np.load)
             
-            x_test = load_data(path=self.processed_data_config.X_test_path,load_method=np.load)
-            y_test = load_data(path=self.processed_data_config.y_test_path,load_method=np.load)
+            # x_test = load_data(path=self.processed_data_config.X_test_path,load_method=np.load)
+            # y_test = load_data(path=self.processed_data_config.y_test_path,load_method=np.load)
             
             models = {
                                     "Random Forest": RandomForestRegressor(),
@@ -81,15 +81,15 @@ class ModelTrainer:
                                     
                                 }
             
-            model_report:dict=evaluate_models(X_train=x_train,y_train=y_train,X_test=x_test,y_test=y_test,models=models,param=params)
+            trained_models:dict=train_models(X_train=x_train,y_train=y_train,models=models,param=params)
             
-            best_model_score = max(sorted(model_report.values()))
-            best_model_name = list(model_report.keys())[
-                                    list(model_report.values()).index(best_model_score)
-                                ]
-            best_model = models[best_model_name]
+            # best_model_score = max(sorted(model_report.values(),key=lambda tup:tup[1]),key=lambda tup:tup[1])
+            # best_model_name = list(model_report.keys())[
+            #                         list(model_report.values()).index(best_model_score)
+            #                     ]
+            # best_model = best_model_score[0]
             
-            store_obj(obj=best_model,path=self.model_trainer_config.trained_model_file_path)
+            store_obj(obj=trained_models,path=self.model_trainer_config.trained_model_file_path)
             
             
         except Exception as e:
